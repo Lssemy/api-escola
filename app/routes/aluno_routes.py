@@ -3,7 +3,7 @@ from app.models import db, Aluno
 
 aluno_bp = Blueprint("alunos", __name__)
 
-@aluno_bp.route("/", methods=["GET"])
+@aluno_bp.route("/alunos", methods=["GET"])
 def listar_alunos():
     alunos = Aluno.query.all()
     return jsonify([{
@@ -13,15 +13,19 @@ def listar_alunos():
         "media_final": a.media_final
     } for a in alunos])
 
-@aluno_bp.route("/", methods=["POST"])
+@aluno_bp.route("/alunos", methods=["POST"])
 def criar_aluno():
-    data = request.get_json()
+    data = request.get_json() or {}
     nota1 = data.get("nota1") or data.get("nota_primeiro_semestre")
     nota2 = data.get("nota2") or data.get("nota_segundo_semestre")
     media = (float(nota1) + float(nota2)) / 2 if nota1 is not None and nota2 is not None else None
     aluno = Aluno(
-        nome=data["nome"], idade=data["idade"], turma_id=data["turma_id"],
-        nota_primeiro_semestre=nota1, nota_segundo_semestre=nota2, media_final=media
+        nome=data.get("nome"),
+        idade=data.get("idade"),
+        turma_id=data.get("turma_id"),
+        nota_primeiro_semestre=nota1,
+        nota_segundo_semestre=nota2,
+        media_final=media
     )
     db.session.add(aluno)
     db.session.commit()
@@ -35,7 +39,7 @@ def criar_aluno():
         "media_final": aluno.media_final
     }), 201
 
-@aluno_bp.route("/<int:id>", methods=["GET"])
+@aluno_bp.route("/alunos/<int:id>", methods=["GET"])
 def buscar_aluno(id):
     aluno = Aluno.query.get_or_404(id)
     return jsonify({
@@ -48,10 +52,10 @@ def buscar_aluno(id):
         "media_final": aluno.media_final
     })
 
-@aluno_bp.route("/<int:id>", methods=["PUT"])
+@aluno_bp.route("/alunos/<int:id>", methods=["PUT"])
 def atualizar_aluno(id):
     aluno = Aluno.query.get_or_404(id)
-    data = request.get_json()
+    data = request.get_json() or {}
     if "nome" in data: aluno.nome = data["nome"]
     if "idade" in data: aluno.idade = data["idade"] 
     if "turma_id" in data: aluno.turma_id = data["turma_id"]
@@ -72,9 +76,9 @@ def atualizar_aluno(id):
         "media_final": aluno.media_final
     })
 
-@aluno_bp.route("/<int:id>", methods=["DELETE"])
+@aluno_bp.route("/alunos/<int:id>", methods=["DELETE"])
 def deletar_aluno(id):
     aluno = Aluno.query.get_or_404(id)
     db.session.delete(aluno)
     db.session.commit()
-    return jsonify({"msg": "Aluno deletado"})
+    return '', 204

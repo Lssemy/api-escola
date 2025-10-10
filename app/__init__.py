@@ -2,6 +2,7 @@ from flask import Flask
 from flask_swagger_ui import get_swaggerui_blueprint  
 from app.models import db
 from flask_migrate import Migrate
+from flask_cors import CORS
 from app.routes.professor_routes import professor_bp
 from app.routes.turma_routes import turma_bp
 from app.routes.aluno_routes import aluno_bp
@@ -10,6 +11,8 @@ def create_app():
     app = Flask(__name__)
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///app.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+    CORS(app)
 
     db.init_app(app)
     migrate = Migrate(app, db)  
@@ -22,9 +25,10 @@ def create_app():
         API_URL,
         config={'app_name': "API Gerenciamento Escolar"}
     )
-    app.register_blueprint(professor_bp, url_prefix='/api/professores')
-    app.register_blueprint(turma_bp, url_prefix='/api/turmas')
-    app.register_blueprint(aluno_bp, url_prefix='/api/alunos')
+    # registre com prefixo central '/api' — os blueprints já trazem '/professores', '/turmas', '/alunos'
+    app.register_blueprint(professor_bp, url_prefix='/api')
+    app.register_blueprint(turma_bp, url_prefix='/api')
+    app.register_blueprint(aluno_bp, url_prefix='/api')
     app.register_blueprint(swaggerui_blueprint, url_prefix=SWAGGER_URL)
 
     return app
